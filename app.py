@@ -1,6 +1,9 @@
 import pandas as pd
 import streamlit as st
 
+# -----------------------------
+# Book Data
+# -----------------------------
 data = {
     "Title": [
         "ACOTAR Series",
@@ -18,7 +21,7 @@ data = {
         "Caroline Peckham and Susanne Valenti",
     ],
 
-    "Troop": [
+    "Trope": [
         "fantasy, dark romance, fae, mystery, thriller, suspense, drama, touch her and die, magic, high lords, magical creatures",
 
         "fantasy, dark romance, enemies to lovers, mystery, touch her and die, thriller, suspense, drama, magic, vampires, magical creatures",
@@ -27,7 +30,7 @@ data = {
 
         "enemies to lovers, betrayal, touch her and die, magic, dark romance, dragon, college, academic, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary",
 
-        "enemies to lovers, vampires, paranormal, magic, dark romance, dragon, witches, shifters, college, academic, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary, werewolves, angels, demons, mythology, fairy tale, retelling"
+        "enemies to lovers, vampires, paranormal, magic, dark romance, dragon, witches, shifters, college, academic, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary, werewolves, angels, demons, mythology, fairy tale, retelling",
     ],
 
     "Vibe": [
@@ -40,19 +43,23 @@ data = {
         "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
 
         "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
-    ]
+    ],
+
     "Cover": [
-        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\ACOTAR.jpg"
-        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\Crowns of Nyxia.jpg"
-        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\God and Monsters.jpg"
-        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\The Empyrean.jpg"
-        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\Zodiac.jpg"
-    ] 
+        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\ACOTAR.jpg",
+        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\Crowns of Nyxia.jpg",
+        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\God and Monsters.jpg",
+        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\The Empyrean.jpg",
+        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\Zodiac.jpg",
+    ],
 }
 
-
+# Create DataFrame
 df = pd.DataFrame(data)
 
+# -----------------------------
+# Streamlit UI
+# -----------------------------
 st.title("📚 Book Shelf")
 st.write("Welcome to the Book Shelf! Find your next Romantasy series.")
 
@@ -79,28 +86,39 @@ selected_genre = st.selectbox("Choose a subgenre:", genres)
 
 results = df.copy()
 
-# Search by title or author
+# -----------------------------
+# Search
+# -----------------------------
 if search_query:
     results = results[
         results["Title"].str.contains(search_query, case=False, na=False)
         | results["Author"].str.contains(search_query, case=False, na=False)
     ]
 
-# Filter by genre
+# -----------------------------
+# Genre Filter
+# -----------------------------
 if selected_genre != "All":
     results = results[
-        results["Troop"].str.contains(selected_genre, case=False, na=False)
+        results["Trope"].str.contains(selected_genre, case=False, na=False)
     ]
 
+# -----------------------------
+# Display Results
+# -----------------------------
 st.subheader("📖 Matching Books")
 
 if not results.empty:
     for _, row in results.iterrows():
-        st.markdown(f"### {row['Title']}")
+
+        st.image(row["Cover"], width=220)
+
+        st.markdown(f"## 📚 {row['Title']}")
         st.write(f"**Author:** {row['Author']}")
-        st.write(f"**Trope:** {row['Troop']}")
+        st.write(f"**Trope:** {row['Trope']}")
         st.write(f"**Vibe:** {row['Vibe']}")
-        st.markdown("---")
+
+        st.divider()
+
 else:
     st.warning("No matching Romantasy series found.")
- 
