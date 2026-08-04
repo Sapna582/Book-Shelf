@@ -41,7 +41,15 @@ data = {
 
         "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
     ]
+    "Cover": [
+        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\ACOTAR.jpg"
+        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\Crowns of Nyxia.jpg"
+        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\God and Monsters.jpg"
+        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\The Empyrean.jpg"
+        "C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\Zodiac.jpg"
+    ] 
 }
+
 
 df = pd.DataFrame(data)
 
