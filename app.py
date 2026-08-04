@@ -1,39 +1,98 @@
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
-st.title("Car Watch")
-st.header("Welcome to HomePage")
-st.subheader("This is a website to showcase different CARS")
-st.write("\n")
-st.write("\n")
-st.write("\n")
-st.write("\n")
-st.write("\n")
+data = {
+    "Title": [
+        "ACOTAR Series",
+        "Crowns of Nyxia Series",
+        "God and Monsters Series",
+        "The Empyrean Series",
+        "Zodiac Series",
+    ],
 
-#with st.container():
-#    st.subheader("Kia")
-#    st.image("artifacts\images\Kia.webp")
-#    st.subheader("Koniegsegg")
-#    st.image("artifacts\images\koniegsegg.webp")
-#    st.subheader("Lamborgini")
-#    st.image("artifacts\images\lambor.webp")
+    "Author": [
+        "Sarah J. Maas",
+        "Carissa Broadbent",
+        "Amber V. Nicole",
+        "Rebecca Yarros",
+        "Caroline Peckham and Susanne Valenti",
+    ],
 
-col1, col2, col3 = st.columns([2, 2, 2],gap="medium",vertical_alignment='center',border=True)
-col1.subheader("Kia")
-col1.image("artifacts/images/Kia.webp")
-col2.subheader("Koniegsegg")
-col2.image("artifacts/images/koniegsegg.webp")
-col3.subheader("Lamborgini")
-col3.image("artifacts/images/lambor.webp")  
-st.selectbox("Pick one", ["None","Kia", "Koniegsegg","Lamborgini"],placeholder="None")
+    "Troop": [
+        "fantasy, dark romance, fae, mystery, thriller, suspense, drama, touch her and die, magic, high lords, magical creatures",
 
-price = st.slider("Enter Your Budget", min_value=100000, max_value=10000000,step=1000000,value=500000)
-st.write(f"Your Selected Budget is :- {price}")
-st.text_input("Enter Your name")
-st.text_input("Enter your COntact no")
-st.text_input("Enter your Email Id")
-st.text_area("Enter your full address",placeholder="Mumbai")
-if st.button("Submit"):
-    st.switch_page('pages/form_feedback.py')
+        "fantasy, dark romance, enemies to lovers, mystery, touch her and die, thriller, suspense, drama, magic, vampires, magical creatures",
 
+        "god and monsters, enemies to lovers, touch her and die, vampires, magic powers, magic, dark romance, human x god, witches, shifters, multiuniverse, political, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary",
+
+        "enemies to lovers, betrayal, touch her and die, magic, dark romance, dragon, college, academic, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary",
+
+        "enemies to lovers, vampires, paranormal, magic, dark romance, dragon, witches, shifters, college, academic, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary, werewolves, angels, demons, mythology, fairy tale, retelling"
+    ],
+
+    "Vibe": [
+        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
+
+        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
+
+        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
+
+        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
+
+        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
+    ]
+}
+
+df = pd.DataFrame(data)
+
+st.title("📚 Book Shelf")
+st.write("Welcome to the Book Shelf! Find your next Romantasy series.")
+
+search_query = st.text_input("Search by book title or author:")
+
+genres = [
+    "All",
+    "Fantasy",
+    "Dark Romance",
+    "Enemies to Lovers",
+    "Fae",
+    "Magic",
+    "Vampires",
+    "Dragon",
+    "Witches",
+    "Shifters",
+    "Mystery",
+    "Thriller",
+    "Adventure",
+    "Romance",
+]
+
+selected_genre = st.selectbox("Choose a subgenre:", genres)
+
+results = df.copy()
+
+# Search by title or author
+if search_query:
+    results = results[
+        results["Title"].str.contains(search_query, case=False, na=False)
+        | results["Author"].str.contains(search_query, case=False, na=False)
+    ]
+
+# Filter by genre
+if selected_genre != "All":
+    results = results[
+        results["Troop"].str.contains(selected_genre, case=False, na=False)
+    ]
+
+st.subheader("📖 Matching Books")
+
+if not results.empty:
+    for _, row in results.iterrows():
+        st.markdown(f"### {row['Title']}")
+        st.write(f"**Author:** {row['Author']}")
+        st.write(f"**Trope:** {row['Troop']}")
+        st.write(f"**Vibe:** {row['Vibe']}")
+        st.markdown("---")
+else:
+    st.warning("No matching Romantasy series found.")
  
