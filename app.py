@@ -1,124 +1,243 @@
-import pandas as pd
 import streamlit as st
+import pandas as pd
+import os
 
-# -----------------------------
-# Book Data
-# -----------------------------
-data = {
-    "Title": [
-        "ACOTAR Series",
-        "Crowns of Nyxia Series",
-        "God and Monsters Series",
-        "The Empyrean Series",
-        "Zodiac Series",
-    ],
 
-    "Author": [
-        "Sarah J. Maas",
-        "Carissa Broadbent",
-        "Amber V. Nicole",
-        "Rebecca Yarros",
-        "Caroline Peckham and Susanne Valenti",
-    ],
+st.set_page_config(
+    page_title="Romantasy Bookshelf",
+    page_icon="📚",
+    layout="wide"
+)
 
-    "Trope": [
-        "fantasy, dark romance, fae, mystery, thriller, suspense, drama, touch her and die, magic, high lords, magical creatures",
 
-        "fantasy, dark romance, enemies to lovers, mystery, touch her and die, thriller, suspense, drama, magic, vampires, magical creatures",
+st.markdown("""
+<style>
 
-        "god and monsters, enemies to lovers, touch her and die, vampires, magic powers, magic, dark romance, human x god, witches, shifters, multiuniverse, political, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary",
-
-        "enemies to lovers, betrayal, touch her and die, magic, dark romance, dragon, college, academic, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary",
-
-        "enemies to lovers, vampires, paranormal, magic, dark romance, dragon, witches, shifters, college, academic, romance, fantasy, adventure, action, mystery, thriller, suspense, drama, historical, contemporary, werewolves, angels, demons, mythology, fairy tale, retelling",
-    ],
-
-    "Vibe": [
-        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
-
-        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
-
-        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
-
-        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
-
-        "dark, mysterious, romantic, suspenseful, thrilling, emotional, intense, magical, fantastical, adventurous",
-    ],
-
-    "Cover": [
-        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\ACOTAR.jpg",
-        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\Crowns of Nyxia.jpg",
-        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\God and Monsters.jpg",
-        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\The Empyrean.jpg",
-        r"C:\Users\admin\Desktop\Book Shelf\Streamlit_(2-4pm)\artifacts\images\Zodiac.jpg",
-    ],
+.stApp{
+    background:#F8F4FF;
 }
 
-# Create DataFrame
-df = pd.DataFrame(data)
+h1,h2,h3{
+    color:#5E548E;
+}
 
-# -----------------------------
-# Streamlit UI
-# -----------------------------
-st.title("📚 Book Shelf")
-st.write("Welcome to the Book Shelf! Find your next Romantasy series.")
+.book-card{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0px 5px 20px rgba(0,0,0,.08);
+    margin-bottom:20px;
+    transition:0.3s;
+}
 
-search_query = st.text_input("Search by book title or author:")
+.book-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0px 10px 25px rgba(0,0,0,.15);
+}
 
-genres = [
-    "All",
-    "Fantasy",
-    "Dark Romance",
-    "Enemies to Lovers",
-    "Fae",
-    "Magic",
-    "Vampires",
-    "Dragon",
-    "Witches",
-    "Shifters",
-    "Mystery",
-    "Thriller",
-    "Adventure",
-    "Romance",
+div[data-testid="stTextInput"] input{
+    border-radius:15px;
+}
+
+div[data-testid="stSelectbox"]{
+    border-radius:15px;
+}
+
+.stButton button{
+    border-radius:15px;
+    background:#E8DDF5;
+    color:#5E548E;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+books = [
+
+{
+"title":"ACOTAR Series",
+"author":"Sarah J. Maas",
+"genre":"Fantasy",
+"trope":"Fae • Romance • Magic • Enemies to Lovers",
+"vibe":"Dark • Emotional • Magical",
+"cover":"images/ACOTAR.jpg"
+},
+
+{
+"title":"Crowns of Nyxia",
+"author":"Carissa Broadbent",
+"genre":"Fantasy",
+"trope":"Vampires • Romance • Magic",
+"vibe":"Dark • Fantasy",
+"cover":"images/Crowns_of_Nyxia.jpg"
+},
+
+{
+"title":"God and Monsters",
+"author":"Amber V. Nicole",
+"genre":"Fantasy",
+"trope":"Gods • Monsters • Witches",
+"vibe":"Epic • Dark",
+"cover":"images/God_and_Monsters.jpg"
+},
+
+{
+"title":"The Empyrean",
+"author":"Rebecca Yarros",
+"genre":"Fantasy",
+"trope":"Dragons • Academy • Romance",
+"vibe":"Adventure • Magic",
+"cover":"images/The_Empyrean.jpg"
+},
+
+{
+"title":"Zodiac Academy",
+"author":"Caroline Peckham & Susanne Valenti",
+"genre":"Fantasy",
+"trope":"Academy • Zodiac • Paranormal",
+"vibe":"Dark Academy",
+"cover":"images/Zodiac.jpg"
+}
+
 ]
 
-selected_genre = st.selectbox("Choose a subgenre:", genres)
+
+df = pd.DataFrame(books)
+
+
+st.title("📚 Romantasy Bookshelf")
+st.caption("Find your next magical romance ✨")
+
+
+st.sidebar.header("🔮 Filters")
+
+
+search = st.sidebar.text_input(
+    "🔍 Search books"
+)
+
+
+genre = st.sidebar.selectbox(
+    "Choose Genre",
+    ["All"] + sorted(df.genre.unique())
+)
+
+
+sort = st.sidebar.selectbox(
+    "Sort By",
+    ["Title", "Author"]
+)
+
 
 results = df.copy()
 
-# -----------------------------
-# Search
-# -----------------------------
-if search_query:
+
+if search:
+
     results = results[
-        results["Title"].str.contains(search_query, case=False, na=False)
-        | results["Author"].str.contains(search_query, case=False, na=False)
+        results.title.str.contains(search, case=False, na=False)
+        |
+        results.author.str.contains(search, case=False, na=False)
+        |
+        results.trope.str.contains(search, case=False, na=False)
+        |
+        results.vibe.str.contains(search, case=False, na=False)
     ]
 
-# -----------------------------
-# Genre Filter
-# -----------------------------
-if selected_genre != "All":
+
+if genre != "All":
+
     results = results[
-        results["Trope"].str.contains(selected_genre, case=False, na=False)
+        results.genre == genre
     ]
 
-# -----------------------------
-# Display Results
-# -----------------------------
-st.subheader("📖 Matching Books")
 
-if not results.empty:
-    for _, row in results.iterrows():
+if sort == "Title":
 
-        st.image(row["Cover"], width=220)
+    results = results.sort_values("title")
 
-        st.markdown(f"## 📚 {row['Title']}")
-        st.write(f"**Author:** {row['Author']}")
-        st.write(f"**Trope:** {row['Trope']}")
-        st.write(f"**Vibe:** {row['Vibe']}")
 
-        st.divider()
+elif sort == "Author":
 
-else:
-    st.warning("No matching Romantasy series found.")
+    results = results.sort_values("author")
+
+
+st.subheader(
+    f"✨ {len(results)} Magical Book(s) Found"
+)
+
+
+cols = st.columns(3)
+
+
+for index, (_, row) in enumerate(results.iterrows()):
+
+    with cols[index % 3]:
+
+        st.markdown(
+            '<div class="book-card">',
+            unsafe_allow_html=True
+        )
+
+
+        if os.path.exists(row.cover):
+
+            st.image(
+                row.cover,
+                use_container_width=True
+            )
+
+        else:
+
+            st.info("📷 Image missing")
+
+
+        st.subheader(row.title)
+
+
+        st.write(
+            "✍️ **Author:**",
+            row.author
+        )
+
+
+        st.write(
+            "📖 **Genre:**",
+            row.genre
+        )
+
+
+        st.write(
+            "❤️ **Tropes:**",
+            row.trope
+        )
+
+
+        st.write(
+            "✨ **Vibe:**",
+            row.vibe
+        )
+
+
+        if st.button(
+            "❤️ Favorite",
+            key=row.title
+        ):
+
+            st.success(
+                f"{row.title} added to favorites!"
+            )
+
+
+        st.markdown(
+            "</div>",
+            unsafe_allow_html=True
+        )
+
+
+if results.empty:
+
+    st.warning(
+        "No books found. Try another search ✨"
+    )
